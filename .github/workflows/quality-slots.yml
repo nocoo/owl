@@ -244,8 +244,6 @@ jobs:
 
   l3-integration:
     name: "L3: Integration"
-    needs:
-      - l1-unit-tests
     runs-on: macos-26
     timeout-minutes: 15
     outputs:
