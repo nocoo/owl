@@ -48,6 +48,9 @@ mkdir -p "$module_cache"
 export CLANG_MODULE_CACHE_PATH="$module_cache"
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH:-}"
+if [ -z "${DEVELOPER_DIR:-}" ] && [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
+    export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+fi
 if [ -n "${DEVELOPER_DIR:-}" ]; then
     export XCODE_DEFAULT_TOOLCHAIN_OVERRIDE="${XCODE_DEFAULT_TOOLCHAIN_OVERRIDE:-$DEVELOPER_DIR/Toolchains/XcodeDefault.xctoolchain}"
 fi
