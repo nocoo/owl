@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.8.1
+
+### Changed
+
+- Bump `nocoo/base-ci` actions to `v2026.27` (`a8a318475855`).
+
 ## v1.8.0
 
 ### Features
