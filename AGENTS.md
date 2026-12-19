@@ -11,7 +11,7 @@ Docs: [README](README.md) · [Architecture](docs/02-architecture.md) · [Detecti
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer XCODE_DEFAULT_TOOLCHAIN_OVERRIDE=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain
 ```
 
-- Hooks (`npm install`): `.husky/*` and `.githooks/*` run `scripts/pre-commit.sh` / `pre-push.sh`; need `swiftlint`, `gitleaks`, `jq`.
+- Hooks (`bash scripts/setup-hooks.sh`): `.githooks/*` runs `scripts/pre-commit.sh` / `pre-push.sh`; need `swiftlint`, `gitleaks`, `jq`.
 - Pre-commit shares `.build/owl-precommit-module-cache` (never symlink `.build`); verify coverage via `bash scripts/check-coverage.sh 90` after `swift test`.
 - Bundling: `swift run Owl` runs unbundled; `bash scripts/build.sh --sign '<identity>'` builds signed `Owl.app`.
 

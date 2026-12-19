@@ -29,7 +29,7 @@ snapshot_gone() {
 
 require_tools() {
     local missing=0
-    for tool in git npm swift swiftlint gitleaks; do
+    for tool in git swift swiftlint gitleaks; do
         if ! command -v "$tool" >/dev/null 2>&1; then
             echo "skip: $tool not available in this environment" >&2
             missing=1
@@ -44,7 +44,7 @@ run_hook() {
     scratch="$dir/.tmp"
     mkdir -p "$scratch"
     local output status
-    output="$(TMPDIR="$scratch" sh "$dir/.husky/pre-commit" 2>&1)" || status=$?
+    output="$(TMPDIR="$scratch" bash "$dir/.githooks/pre-commit" 2>&1)" || status=$?
     status="${status:-0}"
     echo "$output"
     return "$status"
@@ -63,14 +63,13 @@ if ! require_tools; then
     exit 0
 fi
 
-# --- Fresh clone + npm install activates Husky ---
+# --- Fresh clone + setup-hooks.sh activates .githooks ---
 clone_dir="$owned/fresh-clone"
 git clone -q "$repo" "$clone_dir"
-npm install --prefix "$clone_dir" --ignore-scripts >/dev/null 2>&1
-npm run prepare --prefix "$clone_dir" >/dev/null 2>&1
+bash "$clone_dir/scripts/setup-hooks.sh" >/dev/null 2>&1
 hooks_path="$(git -C "$clone_dir" config core.hooksPath)"
-check "fresh clone install sets core.hooksPath" "$([ -n "$hooks_path" ] && echo 1 || echo 0)" "$hooks_path"
-check "pre-commit hook exists and is executable" "$([ -x "$clone_dir/.husky/pre-commit" ] && echo 1 || echo 0)"
+check "fresh clone setup sets core.hooksPath" "$([ "$hooks_path" = ".githooks" ] && echo 1 || echo 0)" "$hooks_path"
+check "pre-commit hook exists and is executable" "$([ -x "$clone_dir/.githooks/pre-commit" ] && echo 1 || echo 0)"
 
 # --- Staged bad SwiftLint, worktree fixed ---
 probe_dir="$owned/index-lint"
@@ -88,7 +87,7 @@ else
     scratch="$probe_dir/.tmp"
     mkdir -p "$scratch"
     set +e
-    output="$(TMPDIR="$scratch" sh "$probe_dir/.husky/pre-commit" 2>&1)"
+    output="$(TMPDIR="$scratch" bash "$probe_dir/.githooks/pre-commit" 2>&1)"
     hook_status=$?
     set -e
     check "staged lint defect rejects commit" "$([ "$hook_status" -ne 0 ] && echo 1 || echo 0)" "$output"
@@ -116,7 +115,7 @@ else
     scratch="$healthy_dir/.tmp"
     mkdir -p "$scratch"
     set +e
-    healthy_out="$(TMPDIR="$scratch" bash "$healthy_dir/.husky/pre-commit" 2>&1)"
+    healthy_out="$(TMPDIR="$scratch" bash "$healthy_dir/.githooks/pre-commit" 2>&1)"
     healthy_status=$?
     set -e
     end_ms="$(now_ms)"
